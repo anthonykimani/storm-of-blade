@@ -50,7 +50,7 @@
     #storyTitle { margin: 0 0 14px; font-size: 26px; line-height: 1.2; color: #f4ead6; }
     #storyText { margin: 0; font-size: 16px; line-height: 1.65; color: #d8cdb8; min-height: 120px; }
     #storyFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
-    #storyButtons { display: flex; gap: 10px; }
+    #storyButtons { display: flex; gap: 10px; flex-wrap: wrap; }
     #storyButtons button { margin-top: 0; }
     button.ghost { background: transparent; color: #c9bda4; border: 1px solid #5b4d33; }
     #storyPage { font-size: 12px; letter-spacing: 0.12em; }
@@ -181,6 +181,50 @@
       #forgeSide { width: auto; flex: 1 1 auto; }
       #forgePanel { max-height: 96vh; }
     }
+    #charOverlay { position: fixed; inset: 0; z-index: 35; display: none; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 18%, rgba(58,74,98,0.35), rgba(5,7,10,0.94) 68%); color: #eef1f5; }
+    #charPanel { width: min(1080px, calc(100vw - 24px)); max-height: min(94vh, 900px); display: flex; flex-direction: column;
+      background: linear-gradient(180deg, #171d26, #0f1217); border: 1px solid #46505d; border-radius: 18px;
+      box-shadow: 0 34px 100px rgba(0,0,0,0.78); overflow: hidden; }
+    #charHeader { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.07); }
+    #charHeader h2 { margin: 0; font-size: 22px; }
+    #charClose { margin: 0; }
+    #charList { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+      padding: 16px; overflow-y: auto; }
+    .charCard { display: flex; flex-direction: column; gap: 10px; text-align: left; margin: 0; padding: 12px;
+      border: 1px solid #333c48; border-radius: 14px; background: linear-gradient(180deg, rgba(31,38,48,0.96), rgba(18,22,28,0.96));
+      color: #e7ecf2; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+    .charCard:hover { transform: translateY(-2px); border-color: #6b7c92; }
+    .charCard.active { border-color: #d4a83e; box-shadow: 0 0 0 1px rgba(212,168,62,0.45), 0 12px 30px rgba(0,0,0,0.45); }
+    .charPortrait { border-radius: 10px; overflow: hidden; background: #0b0f14; }
+    .charPortrait svg { display: block; width: 100%; height: auto; }
+    .charRole { font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: #8fa2b8; }
+    .charName { font-size: 18px; font-weight: 800; color: #f4ead6; line-height: 1.15; }
+    .charTitle { font-size: 11.5px; color: #c9a04a; margin-top: -4px; }
+    .charDesc { font-size: 11.5px; line-height: 1.4; color: #9fb0c2; }
+    .charStats { display: grid; gap: 4px; margin-top: 2px; }
+    .charStat { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #8fa2b8; }
+    .charStat span { width: 54px; flex: 0 0 auto; }
+    .charPips { display: flex; gap: 3px; flex: 1; }
+    .charPips i { height: 5px; border-radius: 3px; background: #2a3340; flex: 1; }
+    .charPips i.on { background: linear-gradient(90deg, #d4a83e, #f0c75e); }
+    .charPassive { font-size: 11px; line-height: 1.4; color: #b9c6d4; background: rgba(10,14,19,0.6);
+      border: 1px solid #2c3540; border-radius: 8px; padding: 7px 8px; }
+    .charPassive b { display: block; color: #f0c75e; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 2px; }
+    .charPassive span { color: #9fb0c2; }
+    .charCheck { margin-top: auto; text-align: center; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: #8fa2b8; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 7px; }
+    .charCard.active .charCheck { color: #f0c75e; }
+    #charFooter { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 22px;
+      border-top: 1px solid rgba(255,255,255,0.07); font-size: 12.5px; color: #a7b0bc; flex-wrap: wrap; }
+    #charFooter button { margin: 0; }
+    #charConfirm { border: 1px solid #8a6d2a; background: #2a2418; color: #f0c75e; }
+    @media (max-width: 620px) {
+      #charList { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+      .charDesc { display: none; }
+      #charHeader h2 { font-size: 18px; }
+    }
   </style>
   <script type="importmap">
     {
@@ -226,6 +270,7 @@
       <div id="storyFooter">
         <span id="storyPage" class="muted"></span>
         <div id="storyButtons">
+          <button id="storyCharacters" type="button" class="ghost">Champion</button>
           <button id="storyForge" type="button" class="ghost">Arena Forge</button>
           <button id="storySkip" type="button" class="ghost">Skip intro</button>
           <button id="storyBtn" type="button">Continue</button>
@@ -305,6 +350,22 @@
       </div>
     </div>
   </div>
+  <div id="charOverlay">
+    <div id="charPanel">
+      <div id="charHeader">
+        <div>
+          <div class="shopKicker">CHOOSE YOUR CHAMPION</div>
+          <h2>Who enters the arena?</h2>
+        </div>
+        <button id="charClose" type="button" class="ghost">Close</button>
+      </div>
+      <div id="charList"></div>
+      <div id="charFooter">
+        <span id="charHint">Pick a champion. Gear and progress are shared.</span>
+        <button id="charConfirm" type="button">Enter the Arenas</button>
+      </div>
+    </div>
+  </div>
   <div id="endingOverlay">
     <div id="endingPanel">
       <div class="endingKicker">THE CROWN OF VAELEN</div>
@@ -363,6 +424,7 @@
         <button id="train" type="button" class="ghost">Training Grounds</button>
         <button id="shopFromMenu" type="button" class="ghost">Blade Shop</button>
         <button id="forgeFromMenu" type="button" class="ghost">Arena Forge</button>
+        <button id="charFromMenu" type="button" class="ghost">Champion</button>
       </div>
       <div id="startHint" class="muted" style="margin-top:10px">Tip: for best results run via a local web server. Mobile works with on-screen controls.</div>
     </div>
@@ -395,6 +457,13 @@ const badEndingOverlay = document.getElementById('badEndingOverlay');
 const badEndingStats = document.getElementById('badEndingStats');
 const badRetry = document.getElementById('badRetry');
 const badMenu = document.getElementById('badMenu');
+const charOverlay = document.getElementById('charOverlay');
+const charList = document.getElementById('charList');
+const charConfirm = document.getElementById('charConfirm');
+const charClose = document.getElementById('charClose');
+const charHint = document.getElementById('charHint');
+const storyCharacters = document.getElementById('storyCharacters');
+const charFromMenu = document.getElementById('charFromMenu');
 
 const startHint = document.getElementById('startHint');
 const statusEl = document.getElementById('status');
@@ -423,7 +492,7 @@ const storyBtn = document.getElementById('storyBtn');
 const storySkip = document.getElementById('storySkip');
 const deathVignette = document.getElementById('deathVignette');
 
-const HERO_NAME = 'Kaelen Dray';
+let heroName = 'Kaelen Dray';
 
 const storyPages = [
   {
@@ -436,11 +505,11 @@ const storyPages = [
   },
   {
     title: 'One Sword',
-    text: `${HERO_NAME} arrives with a blade, a shield, and no name worth remembering. Win, and the bards will make it legend. Lose, and the dust will keep what is left.`
+    text: () => `${heroName} arrives with a blade, a shield, and no name worth remembering. Win, and the bards will make it legend. Lose, and the dust will keep what is left.`
   },
   {
     title: 'Begin the Climb',
-    text: `Clash steel. Read your enemy. Break their guard. Rise through all nine hundred - and let the realm learn the name ${HERO_NAME}.`
+    text: () => `Clash steel. Read your enemy. Break their guard. Rise through all nine hundred - and let the realm learn the name ${heroName}.`
   }
 ];
 let storyIndex = 0;
@@ -448,7 +517,7 @@ let storyIndex = 0;
 function renderStoryPage() {
   const page = storyPages[storyIndex];
   storyTitle.textContent = page.title;
-  storyText.textContent = page.text;
+  storyText.textContent = typeof page.text === 'function' ? page.text() : page.text;
   storyPage.textContent = `${storyIndex + 1} / ${storyPages.length}`;
   storyBtn.textContent = storyIndex === storyPages.length - 1 ? 'Enter the Arenas' : 'Continue';
 }
@@ -496,6 +565,11 @@ let ownedSwords = new Set(['iron']);
 let equippedSwordId = 'iron';
 let ownedArmour = new Set(['none']);
 let equippedArmourId = 'none';
+let characterId = 'kaelen';
+let characterLoaded = false;
+let charForceOpen = false;
+let charReturn = 'menu';
+let playerStatsReady = false;
 let shopTab = 'blades';
 let shopOpen = false;
 let shopResume = false;
@@ -1602,183 +1676,402 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowDown') keys.lookDown = false;
 });
 
+// ---- Procedural surface detail (shared, cheap textures) ----
+function detailTexture(canvas, srgb = false) {
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const metalDetailCanvas = (() => {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = 126 + (Math.random() - 0.5) * 34;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.globalAlpha = 0.16;
+  for (let i = 0; i < 700; i++) {
+    const y = Math.random() * size;
+    ctx.strokeStyle = Math.random() > 0.5 ? '#ffffff' : '#000000';
+    ctx.lineWidth = 0.6 + Math.random() * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(Math.random() * size, y);
+    ctx.lineTo(Math.random() * size, y + (Math.random() - 0.5) * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.28;
+  for (let i = 0; i < 34; i++) {
+    const x = Math.random() * size, y = Math.random() * size, a = Math.random() * Math.PI;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * (16 + Math.random() * 40), y + Math.sin(a) * (16 + Math.random() * 40));
+    ctx.stroke();
+  }
+  return c;
+})();
+const metalBumpTex = detailTexture(metalDetailCanvas);
+metalBumpTex.repeat.set(3, 3);
+const metalRoughTex = detailTexture(metalDetailCanvas);
+metalRoughTex.repeat.set(2, 2);
+
+const mailDetailCanvas = (() => {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2c3036';
+  ctx.fillRect(0, 0, size, size);
+  const step = 11;
+  for (let row = 0; row * step <= size + step; row++) {
+    for (let col = 0; col * step <= size + step; col++) {
+      const x = col * step + (row % 2 ? step / 2 : 0);
+      const y = row * step;
+      ctx.strokeStyle = '#9aa3ad';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, step * 0.44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#1a1d21';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, y, step * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  return c;
+})();
+const mailMapTex = detailTexture(mailDetailCanvas, true);
+mailMapTex.repeat.set(3, 3);
+const mailBumpTex = detailTexture(mailDetailCanvas);
+mailBumpTex.repeat.set(3, 3);
+
+const leatherDetailCanvas = (() => {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = 128 + (Math.random() - 0.5) * 46;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.globalAlpha = 0.22;
+  for (let i = 0; i < 120; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? '#ffffff' : '#000000';
+    ctx.beginPath();
+    ctx.arc(Math.random() * size, Math.random() * size, 0.6 + Math.random() * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return c;
+})();
+const leatherBumpTex = detailTexture(leatherDetailCanvas);
+leatherBumpTex.repeat.set(2, 2);
+
+const clothDetailCanvas = (() => {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalAlpha = 0.18;
+  for (let i = 0; i < size; i += 4) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(i, 0, 1, size);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, i, size, 1);
+  }
+  return c;
+})();
+const clothBumpTex = detailTexture(clothDetailCanvas);
+clothBumpTex.repeat.set(2, 2);
+
+// ---- Tapered diamond-section blade (real bevels and a point) ----
+function makeBladeGeometry(length, width, thickness) {
+  const stations = [
+    [0.00, 0.78, 1.00],
+    [0.10, 1.00, 1.00],
+    [0.55, 0.92, 0.90],
+    [0.90, 0.55, 0.55]
+  ];
+  const pos = [], uv = [], idx = [];
+  for (const [t, wm, tm] of stations) {
+    const z = -length * t;
+    const w = width * wm;
+    const th = thickness * tm;
+    pos.push(-w / 2, 0, z, 0, th / 2, z, w / 2, 0, z, 0, -th / 2, z);
+    uv.push(0, t, 0.5, t, 1, t, 0.5, t);
+  }
+  for (let s = 0; s < stations.length - 1; s++) {
+    const a = s * 4, b = (s + 1) * 4;
+    for (let e = 0; e < 4; e++) {
+      const e2 = (e + 1) % 4;
+      idx.push(a + e, b + e2, b + e, a + e, a + e2, b + e2);
+    }
+  }
+  const tip = pos.length / 3;
+  pos.push(0, 0, -length);
+  uv.push(0.5, 1);
+  const last = (stations.length - 1) * 4;
+  for (let e = 0; e < 4; e++) {
+    idx.push(last + e, last + ((e + 1) % 4), tip);
+  }
+  idx.push(0, 2, 1, 0, 3, 2);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeBladeMesh(length, width, thickness, mat) {
+  const mesh = new THREE.Mesh(makeBladeGeometry(length, width, thickness), mat);
+  mesh.castShadow = true;
+  return mesh;
+}
+
 function makeSword(color = 0xcfd8dc) {
   const group = new THREE.Group();
-  const gripMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.85 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b0, metalness: 0.85, roughness: 0.3 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.75, roughness: 0.35 });
-  const bladeMat = new THREE.MeshStandardMaterial({ color, metalness: 0.9, roughness: 0.22 });
+  const gripMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.88, bumpMap: leatherBumpTex, bumpScale: 0.01 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xa7b1bd, metalness: 0.92, roughness: 0.26, bumpMap: metalBumpTex, bumpScale: 0.004, roughnessMap: metalRoughTex, envMapIntensity: 1.5 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3 });
+  const bladeMat = new THREE.MeshStandardMaterial({ color, metalness: 0.96, roughness: 0.16, envMapIntensity: 1.8 });
 
-  // Tapered, diamond-section blade (cone with 4 sides, flattened).
-  const blade = new THREE.Mesh(new THREE.ConeGeometry(0.048, 1.34, 4, 1), bladeMat);
-  blade.scale.set(1, 1, 0.34);
-  blade.rotation.x = -Math.PI / 2;
-  blade.position.z = -0.72;
-  blade.castShadow = true;
+  const blade = makeBladeMesh(1.32, 0.058, 0.019, bladeMat);
+  blade.position.z = -0.02;
   group.add(blade);
 
-  const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.01, 0.95), new THREE.MeshStandardMaterial({ color: 0x8794a2, metalness: 0.8, roughness: 0.4 }));
-  fuller.position.set(0, 0, -0.6);
-  group.add(fuller);
-
-  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.07), steelMat);
-  guard.position.z = -0.05;
-  group.add(guard);
+  // Fuller grooves down both faces.
   for (const side of [-1, 1]) {
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), brassMat);
-    tip.position.set(side * 0.15, 0, -0.05);
+    const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.0015, 0.9), steelMat);
+    fuller.position.set(0, side * 0.0122, -0.56);
+    group.add(fuller);
+  }
+
+  // Crossguard with tapered quillons.
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.06), steelMat);
+  guard.position.z = -0.01;
+  group.add(guard);
+  const quillon = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.016, 0.24, 10), steelMat);
+  quillon.rotation.z = Math.PI / 2;
+  quillon.position.z = -0.02;
+  group.add(quillon);
+  for (const side of [-1, 1]) {
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), steelMat);
+    tip.position.set(side * 0.125, 0, -0.02);
     group.add(tip);
   }
 
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.3, 12), gripMat);
+  const ricasso = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.032, 0.09), steelMat);
+  ricasso.position.z = 0.04;
+  group.add(ricasso);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.032, 0.26, 14), gripMat);
   handle.rotation.x = Math.PI / 2;
-  handle.position.z = 0.12;
+  handle.position.z = 0.2;
   group.add(handle);
-  for (let i = 0; i < 3; i++) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 6, 12), brassMat);
-    ring.position.z = 0.03 + i * 0.08;
+  for (let i = 0; i < 5; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.005, 6, 14), brassMat);
+    ring.position.z = 0.09 + i * 0.052;
     group.add(ring);
   }
-  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), brassMat);
-  pommel.position.z = 0.29;
+  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 12), brassMat);
+  pommel.scale.set(1, 1, 0.8);
+  pommel.position.z = 0.35;
   group.add(pommel);
+  const pommelCap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 10), brassMat);
+  pommelCap.rotation.x = Math.PI / 2;
+  pommelCap.position.z = 0.385;
+  group.add(pommelCap);
 
   group.userData.blade = blade;
+  group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return group;
 }
 
 function makeShield() {
   const group = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.85, metalness: 0.05 });
-  const woodDark = new THREE.MeshStandardMaterial({ color: 0x593c22, roughness: 0.9, metalness: 0.05 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0x8f97a1, roughness: 0.35, metalness: 0.7 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x4b2f1b, roughness: 0.8 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9, metalness: 0.04, bumpMap: leatherBumpTex, bumpScale: 0.006 });
+  const woodDark = new THREE.MeshStandardMaterial({ color: 0x543820, roughness: 0.94, metalness: 0.04, bumpMap: leatherBumpTex, bumpScale: 0.006 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x9aa4b0, roughness: 0.32, metalness: 0.88, bumpMap: metalBumpTex, bumpScale: 0.004, envMapIntensity: 1.4 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x3f2817, roughness: 0.85, bumpMap: leatherBumpTex, bumpScale: 0.008 });
+  const iron = new THREE.MeshStandardMaterial({ color: 0x4a4f57, roughness: 0.55, metalness: 0.7 });
 
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.08, 24), wood);
+  // Slightly domed wooden body.
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.07, 28), wood);
   body.rotation.z = Math.PI / 2;
   body.castShadow = true;
   group.add(body);
 
-  // Planked face
-  for (let i = 0; i < 6; i++) {
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.68, 0.105), i % 2 ? woodDark : wood);
-    plank.position.set(0.045, 0, -0.27 + i * 0.108);
+  // Vertical planks on the front face.
+  for (let i = 0; i < 7; i++) {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.66, 0.098), i % 2 ? woodDark : wood);
+    plank.position.set(0.041, 0, -0.29 + i * 0.097);
     group.add(plank);
   }
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.032, 10, 28), metal);
+  // Iron rim with rivets.
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.365, 0.03, 10, 32), metal);
   rim.rotation.y = Math.PI / 2;
   group.add(rim);
+  const rimBack = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.018, 8, 28), iron);
+  rimBack.rotation.y = Math.PI / 2;
+  rimBack.position.x = -0.03;
+  group.add(rimBack);
 
-  const boss = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), metal);
-  boss.position.x = 0.06;
+  // Central boss and reinforcing cross.
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), metal);
+  boss.rotation.z = -Math.PI / 2;
+  boss.position.x = 0.055;
   boss.castShadow = true;
   group.add(boss);
-
-  const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.02), trim);
-  crossV.position.set(0.05, 0, 0);
-  const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.5), trim);
-  crossH.position.set(0.05, 0, 0);
+  const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.54, 0.025), trim);
+  crossV.position.set(0.052, 0, 0);
+  const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 0.54), trim);
+  crossH.position.set(0.052, 0, 0);
   group.add(crossV, crossH);
 
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), metal);
-    rivet.position.set(0.035, Math.cos(a) * 0.33, Math.sin(a) * 0.33);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.013, 6, 6), metal);
+    rivet.position.set(0.05, Math.cos(a) * 0.33, Math.sin(a) * 0.33);
     group.add(rivet);
   }
 
-  // Back straps
+  // Back straps and grip bar.
   for (const y of [-0.12, 0.12]) {
     const strap = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.5), trim);
     strap.position.set(-0.05, y, 0);
     group.add(strap);
   }
+  const gripBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.28, 10), trim);
+  gripBar.rotation.x = Math.PI / 2;
+  gripBar.position.set(-0.07, 0, 0);
+  group.add(gripBar);
+
+  group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return group;
 }
 
 function makeWeapon(style = 'longsword', s = 1) {
   const group = new THREE.Group();
-  const bright = new THREE.MeshStandardMaterial({ color: 0xdde4ec, metalness: 0.9, roughness: 0.22 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xaeb8c3, metalness: 0.8, roughness: 0.32 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0.5, roughness: 0.5 });
-  const grip = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.85 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.75, roughness: 0.35 });
-
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * s, 0.035 * s, 0.28 * s, 12), grip);
-  handle.rotation.x = Math.PI / 2;
-  handle.position.z = 0.12 * s;
-  group.add(handle);
-  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.05 * s, 12, 12), gold);
-  pommel.position.z = 0.28 * s;
-  group.add(pommel);
+  const bright = new THREE.MeshStandardMaterial({ color: 0xe2e8ef, metalness: 0.95, roughness: 0.16, envMapIntensity: 1.8 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xaeb8c3, metalness: 0.88, roughness: 0.28, bumpMap: metalBumpTex, bumpScale: 0.004, roughnessMap: metalRoughTex, envMapIntensity: 1.4 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x33383f, metalness: 0.6, roughness: 0.45 });
+  const grip = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.9, bumpMap: leatherBumpTex, bumpScale: 0.01 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3 });
 
   if (style === 'axi') style = 'axe';
 
   if (style === 'axe') {
-    const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.045 * s, 0.045 * s, 1.55 * s, 10), grip);
+    const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.042 * s, 0.05 * s, 1.6 * s, 12), grip);
     haft.rotation.x = Math.PI / 2;
     haft.position.z = -0.62 * s;
     group.add(haft);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.44 * s, 0.3 * s, 0.09 * s), steel);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.058 * s, 0.058 * s, 0.1 * s, 12), gold);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.z = -0.04 * s;
+    group.add(collar);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 0.3 * s, 0.08 * s), steel);
     head.position.set(0.16 * s, 0, -1.12 * s);
+    head.castShadow = true;
     group.add(head);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.34 * s, 0.05 * s), bright);
-    edge.position.set(0.4 * s, 0, -1.12 * s);
+    const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * s, 0.18 * s, 0.09 * s, 16, 1, false, -0.7, 1.4), bright);
+    edge.rotation.z = Math.PI / 2;
+    edge.position.set(0.34 * s, 0, -1.12 * s);
     group.add(edge);
-    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.06 * s, 0.26 * s, 8), steel);
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.06 * s, 0.28 * s, 8), steel);
     spike.rotation.z = Math.PI / 2;
     spike.position.set(-0.14 * s, 0, -1.12 * s);
     group.add(spike);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * s, 0.06 * s, 0.08 * s, 10), gold);
-    band.rotation.x = Math.PI / 2;
-    band.position.z = -0.02 * s;
-    group.add(band);
+    const butt = new THREE.Mesh(new THREE.SphereGeometry(0.05 * s, 10, 8), gold);
+    butt.position.z = 0.18 * s;
+    group.add(butt);
+    group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     return group;
   }
 
-  let bladeW = 0.08, bladeL = 1.25, bladeColor = bright;
-  if (style === 'greatsword') { bladeW = 0.13; bladeL = 1.45; }
-  if (style === 'rapier') { bladeW = 0.035; bladeL = 1.35; bladeColor = bright; }
-  if (style === 'shortblade') { bladeW = 0.06; bladeL = 0.92; bladeColor = steel; }
+  let bladeW = 0.064, bladeL = 1.28, bladeColor = bright;
+  let guardW = 0.34, gripLen = 0.27, bladeTh = 0.018;
+  if (style === 'greatsword') { bladeW = 0.095; bladeL = 1.5; guardW = 0.46; gripLen = 0.4; bladeTh = 0.024; }
+  if (style === 'rapier') { bladeW = 0.028; bladeL = 1.42; guardW = 0.18; gripLen = 0.24; bladeTh = 0.011; bladeColor = bright; }
+  if (style === 'shortblade') { bladeW = 0.05; bladeL = 0.92; guardW = 0.24; gripLen = 0.24; bladeColor = steel; }
 
-  const blade = new THREE.Mesh(
-    new THREE.ConeGeometry((bladeW / 2) * s, bladeL * s, 4, 1),
-    bladeColor
-  );
-  blade.scale.set(1, 1, 0.34);
-  blade.rotation.x = -Math.PI / 2;
-  blade.position.z = -(0.08 + bladeL / 2) * s;
-  blade.castShadow = true;
+  const blade = makeBladeMesh(bladeL * s, bladeW * s, bladeTh * s, bladeColor);
+  blade.position.z = -0.03 * s;
   group.add(blade);
 
-  const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.008 * s, 0.006 * s, bladeL * 0.7), dark);
-  fuller.position.z = -(0.2 + bladeL * 0.35) * s;
-  group.add(fuller);
+  for (const side of [-1, 1]) {
+    const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.014 * s, 0.0012 * s, bladeL * 0.72 * s), dark);
+    fuller.position.set(0, side * (bladeTh * 0.5 + 0.0008) * s, -(0.14 + bladeL * 0.36) * s);
+    group.add(fuller);
+  }
 
   if (style === 'rapier') {
-    const cup = new THREE.Mesh(new THREE.SphereGeometry(0.12 * s, 14, 14, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.55), steel);
-    cup.position.z = -0.02 * s;
+    // Swept cup guard and knuckle bow.
+    const cup = new THREE.Mesh(new THREE.SphereGeometry(0.115 * s, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), steel);
+    cup.rotation.x = Math.PI / 2;
+    cup.position.z = 0.0;
     group.add(cup);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11 * s, 0.015 * s, 8, 20), gold);
-    ring.position.z = 0.0;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.108 * s, 0.012 * s, 8, 24), gold);
+    ring.position.z = -0.02 * s;
     group.add(ring);
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.06 * s, 0.06 * s, 0.2 * s), dark);
-    guard.position.z = -0.05 * s;
-    group.add(guard);
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.1 * s, 0.012 * s, 8, 20, Math.PI * 1.15), gold);
+    bow.rotation.set(Math.PI / 2, 0, 0);
+    bow.position.z = 0.02 * s;
+    group.add(bow);
+    const quillon = new THREE.Mesh(new THREE.CylinderGeometry(0.01 * s, 0.014 * s, 0.2 * s, 8), gold);
+    quillon.rotation.z = Math.PI / 2;
+    quillon.position.z = -0.01 * s;
+    group.add(quillon);
   } else {
-    const guard = new THREE.Mesh(
-      new THREE.BoxGeometry((style === 'greatsword' ? 0.42 : 0.28) * s, 0.08 * s, 0.08 * s),
-      style === 'shortblade' ? dark : steel
-    );
-    guard.position.z = -0.05 * s;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(guardW * s, 0.055 * s, 0.06 * s), style === 'shortblade' ? dark : steel);
+    guard.position.z = -0.02 * s;
     group.add(guard);
+    const quillon = new THREE.Mesh(new THREE.CylinderGeometry(0.011 * s, 0.018 * s, (guardW + 0.04) * s, 10), style === 'shortblade' ? dark : steel);
+    quillon.rotation.z = Math.PI / 2;
+    quillon.position.z = -0.02 * s;
+    group.add(quillon);
     if (style === 'greatsword') {
-      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.045 * s, 10, 10), gold);
-      gem.position.z = -0.05 * s;
+      for (const side of [-1, 1]) {
+        const hook = new THREE.Mesh(new THREE.ConeGeometry(0.028 * s, 0.14 * s, 6), steel);
+        hook.rotation.x = Math.PI / 2;
+        hook.position.set(side * (bladeW * 0.5 + 0.02) * s, 0, -0.18 * s);
+        group.add(hook);
+      }
+      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.04 * s, 12, 10), gold);
+      gem.position.z = -0.02 * s;
       group.add(gem);
     }
   }
+
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * s, 0.033 * s, gripLen * s, 14), grip);
+  handle.rotation.x = Math.PI / 2;
+  handle.position.z = (0.04 + gripLen * 0.5) * s;
+  group.add(handle);
+  const wraps = style === 'greatsword' ? 7 : 5;
+  for (let i = 0; i < wraps; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.033 * s, 0.005 * s, 6, 14), gold);
+    ring.position.z = (0.06 + (i + 0.5) * (gripLen / wraps)) * s;
+    group.add(ring);
+  }
+  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.05 * s, 14, 12), gold);
+  pommel.scale.set(1, 1, 0.85);
+  pommel.position.z = (0.06 + gripLen) * s;
+  group.add(pommel);
+
+  group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return group;
 }
 
@@ -1800,20 +2093,43 @@ const playerBladeMat = playerSword.userData.blade.material;
 playerBladeMat.emissive = new THREE.Color(0x9ec9ff);
 playerBladeMat.emissiveIntensity = 0;
 
-// First-person hand gripping the sword
-const gloveMat = new THREE.MeshStandardMaterial({ color: 0x2e2620, roughness: 0.9 });
-const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95 });
-const rightGlove = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.08, 0.11), gloveMat);
-rightGlove.position.set(0.005, -0.005, 0.15);
-playerSword.add(rightGlove);
-const rightCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.058, 0.07, 12), gloveMat);
-rightCuff.rotation.x = Math.PI / 2;
-rightCuff.position.z = 0.22;
-playerSword.add(rightCuff);
-const rightWrist = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.16, 4, 8), sleeveMat);
+// First-person gauntleted hand gripping the sword
+const gloveMat = new THREE.MeshStandardMaterial({ color: 0x2e2620, roughness: 0.9, bumpMap: leatherBumpTex, bumpScale: 0.008 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95, bumpMap: clothBumpTex, bumpScale: 0.006 });
+const handSteel = new THREE.MeshStandardMaterial({ color: 0x939eab, metalness: 0.88, roughness: 0.3, bumpMap: metalBumpTex, bumpScale: 0.004, envMapIntensity: 1.35 });
+const handMail = new THREE.MeshStandardMaterial({ color: 0x8d949e, metalness: 0.72, roughness: 0.55, map: mailMapTex, bumpMap: mailBumpTex, bumpScale: 0.012, envMapIntensity: 0.9 });
+
+const rightHand = new THREE.Group();
+rightHand.position.set(0.004, -0.004, 0.17);
+playerSword.add(rightHand);
+const palm = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.085, 0.1), gloveMat);
+palm.castShadow = true;
+rightHand.add(palm);
+const knucklePlate = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.03, 0.09), handSteel);
+knucklePlate.position.set(0, 0.032, 0.01);
+rightHand.add(knucklePlate);
+for (let i = 0; i < 4; i++) {
+  const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.06, 3, 6), gloveMat);
+  finger.rotation.z = Math.PI / 2;
+  finger.position.set(0, -0.035, -0.045 + i * 0.03);
+  rightHand.add(finger);
+}
+const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.05, 3, 6), gloveMat);
+thumb.rotation.x = Math.PI / 2;
+thumb.position.set(0.042, -0.01, 0.01);
+rightHand.add(thumb);
+const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.058, 0.08, 14), handSteel);
+cuff.rotation.x = Math.PI / 2;
+cuff.position.z = 0.09;
+rightHand.add(cuff);
+const mailSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.062, 0.12, 14), handMail);
+mailSleeve.rotation.x = Math.PI / 2;
+mailSleeve.position.z = 0.2;
+rightHand.add(mailSleeve);
+const rightWrist = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.18, 4, 10), sleeveMat);
 rightWrist.rotation.x = Math.PI / 2;
-rightWrist.position.set(0.01, -0.01, 0.33);
-playerSword.add(rightWrist);
+rightWrist.position.set(0.01, -0.008, 0.33);
+rightHand.add(rightWrist);
 const playerSwordBody = swordBody();
 world.addBody(playerSwordBody);
 
@@ -1831,82 +2147,196 @@ camera.add(playerLight);
 // ---- Third-person player avatar ----
 function buildPlayerAvatar() {
   const g = new THREE.Group();
-  const steel = new THREE.MeshStandardMaterial({ color: 0x8f9aa8, metalness: 0.65, roughness: 0.4 });
-  const steelDark = new THREE.MeshStandardMaterial({ color: 0x6b7480, metalness: 0.7, roughness: 0.45 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x9aa6b4, metalness: 0.68, roughness: 0.42, bumpMap: metalBumpTex, bumpScale: 0.006, roughnessMap: metalRoughTex, envMapIntensity: 1.0 });
+  const steelDark = new THREE.MeshStandardMaterial({ color: 0x6e7884, metalness: 0.66, roughness: 0.48, bumpMap: metalBumpTex, bumpScale: 0.006, envMapIntensity: 0.9 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2f3640, roughness: 0.8 });
-  const leather = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x2e6f8a, roughness: 0.6 });
-  const skin = new THREE.MeshStandardMaterial({ color: 0xd8c3a5, roughness: 0.8 });
+  const leather = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95, bumpMap: leatherBumpTex, bumpScale: 0.01 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x2e6f8a, roughness: 0.82, bumpMap: clothBumpTex, bumpScale: 0.006 });
+  const mail = new THREE.MeshStandardMaterial({ color: 0xa2abb5, metalness: 0.7, roughness: 0.6, map: mailMapTex, bumpMap: mailBumpTex, bumpScale: 0.012, envMapIntensity: 0.75 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.2 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xd8c3a5, roughness: 0.78 });
 
   const torso = new THREE.Group();
   torso.position.y = 1.18;
   g.add(torso);
 
-  const torsoMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.5, 6, 14), steel);
-  torsoMesh.castShadow = true; torso.add(torsoMesh);
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.3, 0.26), steel);
-  chest.position.set(0, 0.1, 0.02); chest.castShadow = true; torso.add(chest);
-  const trimBand = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.045, 0.28), trim);
-  trimBand.position.set(0, 0.27, 0.02); torso.add(trimBand);
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 14), leather);
-  belt.position.y = -0.24; torso.add(belt);
-  const tabard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.5, 0.03), trim);
-  tabard.position.set(0, -0.45, 0.15); torso.add(tabard);
-  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.75, roughness: 0.35 }));
-  emblem.position.set(0, -0.34, 0.17); torso.add(emblem);
+  // Rounded cuirass over a plated waist.
+  const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.23, 0.2, 20), steelDark);
+  abdomen.position.y = -0.19;
+  abdomen.scale.z = 0.8;
+  abdomen.castShadow = true;
+  torso.add(abdomen);
+  const cuirass = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 18), steel);
+  cuirass.scale.set(1.0, 1.06, 0.76);
+  cuirass.position.y = 0.15;
+  cuirass.castShadow = true;
+  torso.add(cuirass);
+  const chest = cuirass;
+  const keel = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.34, 0.02), steelDark);
+  keel.position.set(0, 0.15, 0.212);
+  torso.add(keel);
+  for (let i = 0; i < 2; i++) {
+    const plackart = new THREE.Mesh(new THREE.CylinderGeometry(0.262 - i * 0.036, 0.252 - i * 0.036, 0.07, 20, 1, true), steelDark);
+    plackart.position.y = 0.0 - i * 0.062;
+    plackart.scale.z = 0.8;
+    torso.add(plackart);
+  }
 
+  // Fauld lames around the waist.
+  for (let i = 0; i < 3; i++) {
+    const lame = new THREE.Mesh(new THREE.CylinderGeometry(0.27 + i * 0.008, 0.25 + i * 0.008, 0.075, 20, 1, true), steel);
+    lame.position.y = -0.28 - i * 0.072;
+    lame.scale.z = 0.82;
+    lame.castShadow = true;
+    torso.add(lame);
+  }
+
+  const gorget = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.1, 16), steelDark);
+  gorget.position.y = 0.46;
+  gorget.castShadow = true;
+  torso.add(gorget);
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.07, 20), leather);
+  belt.position.y = -0.34;
+  belt.scale.z = 0.84;
+  torso.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.06, 0.02), gold);
+  buckle.position.set(0, -0.34, 0.235);
+  torso.add(buckle);
+
+  const tabard = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.46, 0.025), trim);
+  tabard.position.set(0, -0.56, 0.17);
+  tabard.castShadow = true;
+  torso.add(tabard);
+  const tabardBack = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.5, 0.025), trim);
+  tabardBack.position.set(0, -0.54, -0.19);
+  torso.add(tabardBack);
+  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.05, 20), gold);
+  emblem.position.set(0, -0.47, 0.185);
+  torso.add(emblem);
+
+  // Layered pauldrons.
   const pads = [];
   for (const side of [-1, 1]) {
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), steel);
-    pad.scale.set(1, 0.8, 1);
-    pad.position.set(side * 0.38, 0.3, 0);
-    pad.castShadow = true; torso.add(pad);
+    const pad = new THREE.Group();
+    pad.position.set(side * 0.32, 0.33, 0);
+    for (let i = 0; i < 2; i++) {
+      const lame = new THREE.Mesh(new THREE.SphereGeometry(0.122 - i * 0.01, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), steel);
+      lame.scale.set(1.04, 0.58, 1.0);
+      lame.position.set(side * (0.012 + i * 0.02), -i * 0.042, 0);
+      lame.rotation.z = side * -0.22;
+      lame.castShadow = true;
+      pad.add(lame);
+    }
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 0.16), trim);
+    crest.position.set(side * 0.03, 0.05, 0.01);
+    crest.rotation.z = side * -0.18;
+    pad.add(crest);
+    torso.add(pad);
     pads.push(pad);
   }
 
+  // Besagews over the armpits.
+  for (const side of [-1, 1]) {
+    const bes = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 14), steelDark);
+    bes.rotation.z = Math.PI / 2;
+    bes.position.set(side * 0.3, 0.18, 0.02);
+    torso.add(bes);
+  }
+
+  // Bascinet with visor and mail aventail.
   const head = new THREE.Group();
   head.position.y = 0.57;
   torso.add(head);
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 16), skin);
-  headMesh.castShadow = true; head.add(headMesh);
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 14, 0, Math.PI * 2, 0, Math.PI / 1.7), steel);
-  helmet.position.y = 0.04; head.add(helmet);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.05), dark);
-  visor.position.set(0, 0, 0.155); head.add(visor);
-  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.18, 0.14), trim);
-  crest.position.set(0, 0.2, -0.02); head.add(crest);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.185, 20, 18), skin);
+  headMesh.scale.set(1, 1.06, 1);
+  headMesh.castShadow = true;
+  head.add(headMesh);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.215, 22, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), steel);
+  skull.position.y = 0.02;
+  skull.castShadow = true;
+  head.add(skull);
+  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.09), steelDark);
+  brow.position.set(0, 0.06, 0.145);
+  head.add(brow);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.06), steelDark);
+  visor.position.set(0, -0.01, 0.155);
+  head.add(visor);
+  const eyeSlit = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.022, 0.02), new THREE.MeshBasicMaterial({ color: 0x05070a }));
+  eyeSlit.position.set(0, 0.02, 0.19);
+  head.add(eyeSlit);
+  for (const side of [-1, 1]) {
+    const breath = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.05, 0.02), new THREE.MeshBasicMaterial({ color: 0x05070a }));
+    breath.position.set(side * 0.06, -0.05, 0.185);
+    head.add(breath);
+  }
+  const aventail = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.16, 18, 1, true), mail);
+  aventail.position.y = -0.14;
+  head.add(aventail);
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 0.24), trim);
+  crest.position.set(0, 0.255, -0.01);
+  head.add(crest);
+  const plume = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.12), trim);
+  plume.position.set(0, 0.27, -0.11);
+  plume.rotation.x = 0.7;
+  head.add(plume);
 
-  const buildArm = (parent) => {
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.18, 4, 10), dark);
-    upper.position.y = -0.13; upper.castShadow = true; parent.add(upper);
-    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), steelDark);
-    elbow.position.y = -0.27; parent.add(elbow);
-    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, 4, 10), leather);
-    forearm.position.y = -0.38; forearm.castShadow = true; parent.add(forearm);
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.055, 12), steelDark);
-    cuff.position.y = -0.46; parent.add(cuff);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.09), dark);
-    hand.position.y = -0.53; parent.add(hand);
+  const buildArm = (parent, side) => {
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.052, 0.22, 14), mail);
+    upper.position.y = -0.13;
+    upper.castShadow = true;
+    parent.add(upper);
+    const rerebrace = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.06, 0.11, 14), steel);
+    rerebrace.position.set(side * 0.012, -0.1, 0.01);
+    parent.add(rerebrace);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 12), steelDark);
+    elbow.position.y = -0.26;
+    elbow.castShadow = true;
+    parent.add(elbow);
+    const elbowFan = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.03, 12, 1, false, 0, Math.PI), steelDark);
+    elbowFan.rotation.x = Math.PI / 2;
+    elbowFan.position.set(0, -0.26, -0.03);
+    parent.add(elbowFan);
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.2, 14), steel);
+    forearm.position.y = -0.38;
+    forearm.castShadow = true;
+    parent.add(forearm);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.05, 0.06, 14), steelDark);
+    cuff.position.y = -0.47;
+    parent.add(cuff);
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.085), dark);
+    hand.position.y = -0.54;
+    hand.castShadow = true;
+    parent.add(hand);
+    const knuckles = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.03, 0.09), steelDark);
+    knuckles.position.set(0, -0.5, 0.01);
+    parent.add(knuckles);
+    for (let i = 0; i < 4; i++) {
+      const finger = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.055, 0.02), dark);
+      finger.position.set(-0.03 + i * 0.02, -0.6, 0.02);
+      parent.add(finger);
+    }
+    const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.02), dark);
+    thumb.position.set(-side * 0.04, -0.56, 0.03);
+    parent.add(thumb);
   };
 
   const armL = new THREE.Group();
-  armL.position.set(-0.36, 0.28, 0);
+  armL.position.set(-0.33, 0.3, 0);
   armL.rotation.z = 0.22;
   torso.add(armL);
-  buildArm(armL);
+  buildArm(armL, -1);
 
   const armR = new THREE.Group();
-  armR.position.set(0.36, 0.28, 0);
+  armR.position.set(0.33, 0.3, 0);
   armR.rotation.z = -0.28;
   armR.rotation.x = -0.4;
   torso.add(armR);
-  buildArm(armR);
+  buildArm(armR, 1);
 
   const sword = makeSword(0xd7e3ea);
   sword.scale.setScalar(0.95);
   sword.position.set(0, -0.52, 0.02);
   sword.rotation.set(Math.PI / 2 - 0.2, 0, 0);
-  sword.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   armR.add(sword);
 
   const shield = makeShield();
@@ -1916,18 +2346,45 @@ function buildPlayerAvatar() {
   armL.add(shield);
 
   const buildLeg = (parent) => {
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.2, 4, 10), dark);
-    thigh.position.y = -0.15; thigh.castShadow = true; parent.add(thigh);
-    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), steelDark);
-    knee.position.y = -0.29; parent.add(knee);
-    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 4, 10), leather);
-    shin.position.y = -0.44; shin.castShadow = true; parent.add(shin);
-    const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.07, 10), steelDark);
-    ankle.position.y = -0.72; parent.add(ankle);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, 0.27), steel);
-    boot.position.set(0, -0.8, 0.04); boot.castShadow = true; parent.add(boot);
-    const toe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.07, 0.09), trim);
-    toe.position.set(0, -0.81, 0.15); parent.add(toe);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.085, 0.24, 14), mail);
+    thigh.position.y = -0.15;
+    thigh.castShadow = true;
+    parent.add(thigh);
+    const cuisse = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.18, 14, 1, false, 0, Math.PI * 1.1), steel);
+    cuisse.position.set(0, -0.13, 0.02);
+    cuisse.rotation.y = Math.PI;
+    cuisse.castShadow = true;
+    parent.add(cuisse);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), steelDark);
+    knee.position.y = -0.31;
+    knee.castShadow = true;
+    parent.add(knee);
+    const poleyn = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.05, 10), steel);
+    poleyn.rotation.x = Math.PI / 2;
+    poleyn.position.set(0, -0.31, 0.06);
+    parent.add(poleyn);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.06, 0.28, 14), steel);
+    shin.position.y = -0.48;
+    shin.castShadow = true;
+    parent.add(shin);
+    const greave = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.04), steelDark);
+    greave.position.set(0, -0.47, 0.055);
+    parent.add(greave);
+    const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.06, 12), mail);
+    ankle.position.y = -0.66;
+    parent.add(ankle);
+    const sabaton = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.11, 0.27), steel);
+    sabaton.position.set(0, -0.79, 0.05);
+    sabaton.castShadow = true;
+    parent.add(sabaton);
+    for (let i = 0; i < 3; i++) {
+      const toe = new THREE.Mesh(new THREE.BoxGeometry(0.13 - i * 0.02, 0.035, 0.05), steelDark);
+      toe.position.set(0, -0.84 + i * 0.005, 0.13 + i * 0.045);
+      parent.add(toe);
+    }
+    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.08), steelDark);
+    heel.position.set(0, -0.82, -0.09);
+    parent.add(heel);
   };
 
   const legL = new THREE.Group();
@@ -1940,8 +2397,18 @@ function buildPlayerAvatar() {
   g.add(legR);
   buildLeg(legR);
 
+  // Scabbard on the hip.
+  const scabbard = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.62, 8), leather);
+  scabbard.position.set(-0.26, -0.32, -0.02);
+  scabbard.rotation.z = 0.32;
+  scabbard.rotation.x = -0.18;
+  torso.add(scabbard);
+  const scabbardTip = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), gold);
+  scabbardTip.position.set(-0.36, -0.62, 0.06);
+  torso.add(scabbardTip);
+
   g.userData.parts = { torso, head, armL, armR, legL, legR, sword, shield, walkPhase: 0 };
-  g.userData.armour = { steel, steelDark, trim, leather, chest, pads };
+  g.userData.armour = { steel, steelDark, trim, leather, chest, chestBase: { x: chest.scale.x, y: chest.scale.y, z: chest.scale.z }, pads };
   g.visible = false;
   scene.add(g);
   return g;
@@ -2018,18 +2485,75 @@ const ARMOUR = [
   { id: 'titan', name: 'Titanplate of Vaelen', cost: 9000, defense: 0.42, hp: 170, stamina: 42, speed: 0.92, color: 0x555260, trim: 0xd4a03a, bulk: 1.24, desc: 'A fragment of the Last Titan’s own harness, reforged for a mortal.' },
   { id: 'aegis', name: 'Aegis of the Last Crown', cost: 16000, defense: 0.48, hp: 230, stamina: 55, speed: 0.90, color: 0x2c2f3a, trim: 0xffe6a1, bulk: 1.28, desc: 'Black steel laced with crown-gold. The arena itself seems to flinch.' }
 ];
+// ---- Playable champions ----
+// Each champion is a loadout identity: a palette, stat modifiers and one passive.
+// Gear from the shop is shared, so champions change how you fight, not what you own.
+const CHARACTERS = [
+  {
+    id: 'kaelen', name: 'Kaelen Dray', title: 'The Last Challenger', role: 'Vanguard',
+    color: 0x9aa6b4, trim: 0x2e6f8a, stats: { health: 3, stamina: 3, power: 3, speed: 3, guard: 3 },
+    hp: 0, stamina: 0, damage: 1.0, speed: 1.0, defence: 0.0,
+    staminaRegen: 1.10, guardCost: 1.0, dodgeCost: 1.0, lifesteal: 0,
+    passive: 'Unbroken', passiveText: '+10% stamina regeneration.',
+    desc: 'A balanced swordsman with no weakness and no tricks — the measure of every challenger.'
+  },
+  {
+    id: 'bryn', name: 'Bryn Ashford', title: 'The Iron Bulwark', role: 'Sentinel',
+    color: 0x7f8994, trim: 0xb07a3a, stats: { health: 5, stamina: 4, power: 2, speed: 2, guard: 5 },
+    hp: 35, stamina: 15, damage: 0.94, speed: 0.93, defence: 0.08,
+    staminaRegen: 1.0, guardCost: 0.7, dodgeCost: 1.1, lifesteal: 0,
+    passive: 'Shield Wall', passiveText: 'Guarding costs 30% less stamina and you absorb 8% more damage.',
+    desc: 'A wall in human form. Slower on the sand, but very hard to put down.'
+  },
+  {
+    id: 'sable', name: 'Sable Voss', title: 'The Storm Duelist', role: 'Duelist',
+    color: 0x8b93b8, trim: 0x6fd0ff, stats: { health: 2, stamina: 5, power: 4, speed: 5, guard: 2 },
+    hp: -20, stamina: 25, damage: 1.10, speed: 1.08, defence: 0.0,
+    staminaRegen: 1.20, guardCost: 1.1, dodgeCost: 0.65, lifesteal: 0,
+    passive: 'Quickstep', passiveText: 'Dodges cost 35% less stamina and recover faster. +8% movement speed.',
+    desc: 'Light, fast and always moving. Wins the exchange before the heavy blades arrive.'
+  },
+  {
+    id: 'orin', name: 'Orin Vale', title: 'The Runeblade', role: 'Adept',
+    color: 0x8a7fb0, trim: 0xe0b84f, stats: { health: 3, stamina: 3, power: 5, speed: 3, guard: 3 },
+    hp: 10, stamina: 5, damage: 1.18, speed: 0.98, defence: 0.02,
+    staminaRegen: 0.90, guardCost: 1.0, dodgeCost: 1.0, lifesteal: 0,
+    passive: 'Arcane Edge', passiveText: '+18% sword damage, but stamina recovers 10% slower.',
+    desc: 'A scholar of the old rune-blades. Every cut carries a little more weight.'
+  },
+  {
+    id: 'mara', name: 'Mara Holt', title: 'The Crimson Reaver', role: 'Reaver',
+    color: 0x9a5550, trim: 0xffb347, stats: { health: 4, stamina: 3, power: 4, speed: 3, guard: 2 },
+    hp: 15, stamina: 0, damage: 1.06, speed: 1.02, defence: 0.0,
+    staminaRegen: 1.0, guardCost: 1.05, dodgeCost: 0.9, lifesteal: 5,
+    passive: 'Bloodlust', passiveText: 'Each solid hit restores 5 HP.',
+    desc: 'A relentless arena veteran who trades blows and takes something back each time.'
+  }
+];
+
 function equippedArmour() { return ARMOUR.find((a) => a.id === equippedArmourId) || ARMOUR[0]; }
-function armourDefence() { return Math.min(0.6, equippedArmour().defense || 0); }
+function selectedCharacter() { return CHARACTERS.find((c) => c.id === characterId) || CHARACTERS[0]; }
+function characterHpBonus() { return selectedCharacter().hp || 0; }
+function characterStaminaBonus() { return selectedCharacter().stamina || 0; }
+function characterDamageMult() { return selectedCharacter().damage || 1; }
+function characterSpeedMult() { return selectedCharacter().speed || 1; }
+function characterDefenceBonus() { return selectedCharacter().defence || 0; }
+function characterStaminaRegenMult() { return selectedCharacter().staminaRegen || 1; }
+function characterGuardCostMult() { return selectedCharacter().guardCost || 1; }
+function characterDodgeCostMult() { return selectedCharacter().dodgeCost || 1; }
+function characterLifesteal() { return selectedCharacter().lifesteal || 0; }
+
+function armourDefence() { return Math.min(0.65, (equippedArmour().defense || 0) + characterDefenceBonus()); }
 function armourHpBonus() { return equippedArmour().hp || 0; }
 function armourStaminaBonus() { return equippedArmour().stamina || 0; }
-function armourSpeedMult() { return equippedArmour().speed || 1; }
+function armourSpeedMult() { return (equippedArmour().speed || 1) * characterSpeedMult(); }
 function baseMaxHp() { return 100 + 10 * (playerLevel - 1); }
 function baseMaxStamina() { return 100 + 4 * (playerLevel - 1); }
 function refreshPlayerMaxStats(heal) {
   const oldHpMax = playerMaxHp;
   const oldStamMax = playerMaxStamina;
-  playerMaxHp = baseMaxHp() + armourHpBonus();
-  playerMaxStamina = baseMaxStamina() + armourStaminaBonus();
+  playerMaxHp = baseMaxHp() + armourHpBonus() + characterHpBonus();
+  playerMaxStamina = baseMaxStamina() + armourStaminaBonus() + characterStaminaBonus();
   if (heal) {
     playerHp = playerMaxHp;
     playerStamina = playerMaxStamina;
@@ -2054,6 +2578,10 @@ function loadShop() {
       if (typeof data.equippedArmour === 'string' && ownedArmour.has(data.equippedArmour)) equippedArmourId = data.equippedArmour;
       if (Number.isFinite(data.level)) playerLevel = Math.max(1, Math.min(999, data.level | 0));
       if (Number.isFinite(data.xp)) playerXp = Math.max(0, data.xp | 0);
+      if (typeof data.character === 'string' && CHARACTERS.some((c) => c.id === data.character)) {
+        characterId = data.character;
+        characterLoaded = true;
+      }
     }
   } catch (e) {}
   if (!ownedSwords.has(equippedSwordId)) equippedSwordId = 'iron';
@@ -2064,7 +2592,7 @@ function saveShop() {
     localStorage.setItem(SHOP_KEY, JSON.stringify({
       gold, owned: [...ownedSwords], equipped: equippedSwordId,
       ownedArmour: [...ownedArmour], equippedArmour: equippedArmourId,
-      level: playerLevel, xp: playerXp
+      level: playerLevel, xp: playerXp, character: characterId
     }));
   } catch (e) {}
 }
@@ -2095,16 +2623,30 @@ function applySwordVisuals() {
 
 function applyArmourVisuals() {
   const a = equippedArmour();
+  const c = selectedCharacter();
   const ud = playerAvatar && playerAvatar.userData.armour;
   if (!ud) return;
-  const base = new THREE.Color(a.color || 0x8f9aa8);
+  const bare = equippedArmourId === 'none';
+  const base = new THREE.Color(bare ? c.color : (a.color || 0x8f9aa8));
   if (ud.steel) ud.steel.color.copy(base);
   if (ud.steelDark) ud.steelDark.color.copy(base).multiplyScalar(0.78);
-  if (ud.trim) ud.trim.color.setHex(a.trim || 0x2e6f8a);
-  if (ud.leather) ud.leather.color.setHex(a.id === 'none' ? 0x4a3322 : base.clone().multiplyScalar(0.55).getHex());
+  if (ud.trim) ud.trim.color.setHex(c.trim || a.trim || 0x2e6f8a);
+  if (ud.leather) ud.leather.color.setHex(bare ? 0x4a3322 : base.clone().multiplyScalar(0.55).getHex());
   const bulk = a.bulk || 1;
-  if (ud.chest) ud.chest.scale.set(bulk, 1 + (bulk - 1) * 0.45, bulk);
+  if (ud.chest) {
+    const b = ud.chestBase || { x: 1, y: 1, z: 1 };
+    ud.chest.scale.set(b.x * bulk, b.y * (1 + (bulk - 1) * 0.45), b.z * bulk);
+  }
   for (const pad of ud.pads) pad.scale.set(bulk, 0.8 * bulk, bulk);
+}
+
+// Applies the chosen champion's name, palette and stat modifiers.
+// Pass refresh=true for a full heal (start of a run); false preserves current HP.
+function applyCharacter(refresh) {
+  heroName = selectedCharacter().name;
+  applyArmourVisuals();
+  if (playerStatsReady) refreshPlayerMaxStats(!!refresh);
+  renderStoryPage();
 }
 
 function renderShop() {
@@ -2303,9 +2845,122 @@ if (shopClose) shopClose.addEventListener('click', (e) => { e.preventDefault(); 
 if (shopTabBlades) shopTabBlades.addEventListener('click', (e) => { e.preventDefault(); setShopTab('blades'); });
 if (shopTabArmour) shopTabArmour.addEventListener('click', (e) => { e.preventDefault(); setShopTab('armour'); });
 
+// ---- Champion select ----
+const CHAR_STAT_LABELS = [
+  ['health', 'Health'],
+  ['stamina', 'Stamina'],
+  ['power', 'Power'],
+  ['speed', 'Speed'],
+  ['guard', 'Guard']
+];
+
+function characterPortrait(c) {
+  const steel = '#' + c.color.toString(16).padStart(6, '0');
+  const trim = '#' + c.trim.toString(16).padStart(6, '0');
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <defs><linearGradient id="char-grad-${c.id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${steel}"/><stop offset="1" stop-color="#1a1f27"/></linearGradient></defs>
+    <rect width="120" height="120" rx="14" fill="#0b0f14"/>
+    <path d="M14 112c2-24 15-37 32-41h28c17 4 30 17 32 41z" fill="${steel}" opacity="0.5"/>
+    <path d="M60 12c18 0 29 13 29 31 0 10-2 18-7 24l-22 17-22-17c-5-6-7-14-7-24 0-18 11-31 29-31z" fill="url(#char-grad-${c.id})" stroke="${trim}" stroke-width="2.5"/>
+    <path d="M38 47h44v10H38z" fill="#05070a"/>
+    <path d="M43 66h34l-5 13H48z" fill="${steel}" opacity="0.65"/>
+    <path d="M60 6c3 11 3 20 0 27-3-7-3-16 0-27z" fill="${trim}"/>
+    <path d="M36 92h48l-5 16H41z" fill="${trim}" opacity="0.75"/>
+  </svg>`;
+}
+
+function renderCharacterList() {
+  if (!charList) return;
+  const chosen = selectedCharacter();
+  charList.innerHTML = CHARACTERS.map((ch) => {
+    const active = ch.id === characterId;
+    const bars = CHAR_STAT_LABELS.map(([key, label]) => {
+      const v = ch.stats[key] || 3;
+      let pips = '';
+      for (let i = 0; i < 5; i++) pips += `<i class="${i < v ? 'on' : ''}"></i>`;
+      return `<div class="charStat"><span>${label}</span><div class="charPips">${pips}</div></div>`;
+    }).join('');
+    return `<button type="button" class="charCard${active ? ' active' : ''}" data-char="${ch.id}" aria-pressed="${active}">
+      <div class="charPortrait">${characterPortrait(ch)}</div>
+      <div class="charRole">${ch.role}</div>
+      <div class="charName">${ch.name}</div>
+      <div class="charTitle">${ch.title}</div>
+      <div class="charDesc">${ch.desc}</div>
+      <div class="charStats">${bars}</div>
+      <div class="charPassive"><b>${ch.passive}</b><span>${ch.passiveText}</span></div>
+      <div class="charCheck">${active ? 'Chosen' : 'Select'}</div>
+    </button>`;
+  }).join('');
+  charList.querySelectorAll('.charCard').forEach((card) => {
+    card.addEventListener('click', () => selectCharacter(card.dataset.char));
+  });
+  if (charHint) charHint.textContent = `${chosen.name} — ${chosen.passive}. Gear and progress are shared between champions.`;
+}
+
+function selectCharacter(id) {
+  if (!CHARACTERS.some((c) => c.id === id)) return;
+  characterId = id;
+  characterLoaded = true;
+  saveShop();
+  applyCharacter(false);
+  renderCharacterList();
+  if (playerStatsReady) setMessage(`${selectedCharacter().name} — ${selectedCharacter().title}`, 1.8);
+}
+
+function openCharacterSelect(force = false, from = 'menu') {
+  charForceOpen = !!force;
+  charReturn = force ? 'story' : from;
+  if (charClose) charClose.style.display = force ? 'none' : '';
+  renderCharacterList();
+  if (charOverlay) charOverlay.style.display = 'flex';
+  if (playerStatsReady) {
+    keys.w = keys.a = keys.s = keys.d = keys.space = false;
+    playerGuard = false;
+  }
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+
+function closeCharacterSelect() {
+  if (charOverlay) charOverlay.style.display = 'none';
+  charForceOpen = false;
+  if (charReturn === 'story') {
+    renderStoryPage();
+    if (storyOverlay) storyOverlay.style.display = 'flex';
+    overlay.style.display = 'none';
+  } else {
+    overlay.style.display = 'flex';
+  }
+}
+
+function confirmCharacter() {
+  selectCharacter(characterId);
+  if (playerStatsReady) refreshPlayerMaxStats(true);
+  if (charOverlay) charOverlay.style.display = 'none';
+  charForceOpen = false;
+  if (charReturn === 'story') {
+    renderStoryPage();
+    if (storyOverlay) storyOverlay.style.display = 'flex';
+    overlay.style.display = 'none';
+  } else {
+    overlay.style.display = 'flex';
+  }
+}
+
+if (charConfirm) charConfirm.addEventListener('click', (e) => { e.preventDefault(); confirmCharacter(); });
+if (charClose) charClose.addEventListener('click', (e) => { e.preventDefault(); closeCharacterSelect(); });
+if (storyCharacters) storyCharacters.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openCharacterSelect(false, 'story'); });
+if (charFromMenu) charFromMenu.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openCharacterSelect(false, 'menu'); });
+
 loadShop();
 applySwordVisuals();
 applyArmourVisuals();
+// First visit: pick a champion before the story.
+// Debug scenes (?testrealism, ?boss=1, ...) skip the prompt so they are not covered.
+const charSkipScenes = ['testrealism', 'testperf', 'testforge', 'testforgeui', 'testforgeplay', 'testforgeclick', 'testforgelayout', 'testevents', 'testarmour', 'testbonus', 'testending', 'testbad', 'testattacks', 'testcharacter', 'boss', 'event', 'shop', 'mapforge'];
+const charSkipQuery = new URLSearchParams(location.search);
+const charSkipDebug = charSkipScenes.some((k) => charSkipQuery.has(k));
+if (!characterLoaded && !charSkipDebug) openCharacterSelect(true);
 
 // ---- Good ending after the final boss ----
 function showEnding() {
@@ -2522,106 +3177,182 @@ function buildEnemyCharacter(cfg) {
   const isPlate = style !== 'assassin';
   const armorMat = new THREE.MeshStandardMaterial({
     color: cfg.color,
-    metalness: isPlate ? 0.5 : 0.25,
-    roughness: isPlate ? 0.42 : 0.7
+    metalness: isPlate ? 0.7 : 0.3,
+    roughness: isPlate ? 0.38 : 0.72,
+    bumpMap: isPlate ? metalBumpTex : clothBumpTex,
+    bumpScale: isPlate ? 0.005 : 0.004,
+    roughnessMap: isPlate ? metalRoughTex : null,
+    envMapIntensity: isPlate ? 1.4 : 0.7
   });
-  const darkMat = new THREE.MeshStandardMaterial({ color: style === 'assassin' ? 0x191b20 : 0x2e3440, roughness: 0.85 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8c3a5, roughness: 0.75 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: cfg.trim, roughness: 0.55 });
-  const clothMat = new THREE.MeshStandardMaterial({ color: cfg.trim, roughness: 0.9 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.75, roughness: 0.35 });
+  const darkMat = new THREE.MeshStandardMaterial({
+    color: style === 'assassin' ? 0x191b20 : 0x2e3440,
+    roughness: 0.88,
+    bumpMap: style === 'assassin' ? clothBumpTex : leatherBumpTex,
+    bumpScale: 0.006
+  });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8c3a5, roughness: 0.78 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: cfg.trim, roughness: 0.6, bumpMap: clothBumpTex, bumpScale: 0.004 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: cfg.trim, roughness: 0.92, bumpMap: clothBumpTex, bumpScale: 0.006 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.2 });
 
   const wide = style === 'juggernaut' ? 1.12 : (style === 'breaker' ? 1.05 : 1);
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b0, metalness: 0.85, roughness: 0.32 });
-  const leatherMat = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b0, metalness: 0.88, roughness: 0.28, bumpMap: metalBumpTex, bumpScale: 0.004, envMapIntensity: 1.3 });
+  const leatherMat = new THREE.MeshStandardMaterial({ color: 0x4a3322, roughness: 0.95, bumpMap: leatherBumpTex, bumpScale: 0.008 });
+  const mailMat = new THREE.MeshStandardMaterial({ color: 0x8d949e, metalness: 0.72, roughness: 0.56, map: mailMapTex, bumpMap: mailBumpTex, bumpScale: 0.012, envMapIntensity: 0.85 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: 0x49525e, metalness: 0.62, roughness: 0.52, bumpMap: metalBumpTex, bumpScale: 0.003 });
 
   // ---- Torso (pivots at the waist) ----
   const torso = new THREE.Group();
   torso.position.y = 1.18 * s;
   enemyGroup.add(torso);
 
-  // Anatomical torso: abdomen + tapered cuirass instead of a single capsule.
-  const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(0.27 * s * wide, 0.24 * s * wide, 0.34 * s, 16), armorMat);
-  abdomen.position.y = -0.06 * s;
-  abdomen.scale.z = 0.78;
+  // Mail shirt showing under the plate at the waist and neck.
+  const mailShirt = new THREE.Mesh(new THREE.CylinderGeometry(0.275 * s * wide, 0.235 * s * wide, 0.62 * s, 18), mailMat);
+  mailShirt.position.y = 0.02 * s;
+  mailShirt.scale.z = 0.82;
+  mailShirt.castShadow = true;
+  torso.add(mailShirt);
+
+  // Rounded breastplate over the mail, tapered at the waist.
+  const abdomen = new THREE.Mesh(new THREE.SphereGeometry(0.285 * s, 20, 14), armorMat);
+  abdomen.scale.set(1.0 * wide, 0.6, 0.78);
+  abdomen.position.y = -0.03 * s;
   abdomen.castShadow = true;
   torso.add(abdomen);
 
-  const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * s * wide, 0.27 * s * wide, 0.34 * s, 18), armorMat);
-  chest.position.y = 0.18 * s;
-  chest.scale.z = 0.8;
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.315 * s, 26, 20), armorMat);
+  chest.scale.set(1.02 * wide, 1.02, 0.78);
+  chest.position.y = 0.17 * s;
   chest.castShadow = true;
   torso.add(chest);
 
+  // Pectoral swell (subtle) and central keel (the plate's structural ridge).
   for (const side of [-1, 1]) {
-    const pec = new THREE.Mesh(new THREE.SphereGeometry(0.13 * s, 14, 12), armorMat);
-    pec.scale.set(1, 0.7, 0.55);
-    pec.position.set(side * 0.13 * s * wide, 0.2 * s, 0.11 * s);
-    pec.castShadow = true;
+    const pec = new THREE.Mesh(new THREE.SphereGeometry(0.115 * s, 16, 12), armorMat);
+    pec.scale.set(1, 0.8, 0.42);
+    pec.position.set(side * 0.115 * s * wide, 0.235 * s, 0.128 * s);
+    pec.rotation.z = side * 0.16;
     torso.add(pec);
   }
-
-  const centerRidge = new THREE.Mesh(new THREE.BoxGeometry(0.028 * s, 0.4 * s, 0.02 * s), steelMat);
-  centerRidge.position.set(0, 0.12 * s, 0.15 * s);
+  const centerRidge = new THREE.Mesh(new THREE.BoxGeometry(0.026 * s, 0.42 * s, 0.022 * s), steelMat);
+  centerRidge.position.set(0, 0.11 * s, 0.235 * s);
   torso.add(centerRidge);
 
-  const backplate = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s * wide, 0.42 * s, 0.05 * s), armorMat);
-  backplate.position.set(0, 0.14 * s, -0.12 * s);
+  // Contoured backplate.
+  const backplate = new THREE.Mesh(new THREE.SphereGeometry(0.3 * s, 20, 14), armorMat);
+  backplate.scale.set(1.02 * wide, 1.0, 0.44);
+  backplate.position.set(0, 0.16 * s, -0.075 * s);
   backplate.castShadow = true;
   torso.add(backplate);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * s, 0.085 * s, 0.14 * s, 12), skinMat);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * s, 0.085 * s, 0.14 * s, 12), mailMat);
   neck.position.y = 0.44 * s;
   torso.add(neck);
 
-  const gorget = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * s, 0.15 * s, 0.08 * s, 14), steelMat);
-  gorget.position.y = 0.4 * s;
+  const gorget = new THREE.Mesh(new THREE.CylinderGeometry(0.135 * s, 0.175 * s, 0.1 * s, 18), steelMat);
+  gorget.position.y = 0.415 * s;
+  gorget.castShadow = true;
   torso.add(gorget);
+  const gorgetLame = new THREE.Mesh(new THREE.CylinderGeometry(0.155 * s, 0.185 * s, 0.05 * s, 18), armorMat);
+  gorgetLame.position.y = 0.36 * s;
+  torso.add(gorgetLame);
 
   if (style !== 'duelist' && style !== 'assassin') {
     for (const side of [-1, 1]) {
       for (let i = 0; i < 2; i++) {
-        const tasset = new THREE.Mesh(new THREE.BoxGeometry(0.17 * s, 0.2 * s, 0.045 * s), armorMat);
-        tasset.position.set(side * 0.13 * s * wide, (-0.3 - i * 0.16) * s, 0.11 * s);
-        tasset.rotation.x = 0.1;
+        const tasset = new THREE.Mesh(new THREE.BoxGeometry(0.17 * s, 0.19 * s, 0.048 * s), armorMat);
+        tasset.position.set(side * 0.13 * s * wide, (-0.33 - i * 0.155) * s, 0.13 * s);
+        tasset.rotation.x = 0.12;
         tasset.castShadow = true;
         torso.add(tasset);
       }
     }
   }
 
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * s * wide, 0.32 * s * wide, 0.085 * s, 14), leatherMat);
-  belt.position.y = -0.24 * s;
+  // Fauld lames around the waist.
+  for (let i = 0; i < 3; i++) {
+    const lame = new THREE.Mesh(new THREE.CylinderGeometry((0.285 - i * 0.006) * s * wide, (0.26 - i * 0.006) * s * wide, 0.075 * s, 20, 1, true), armorMat);
+    lame.position.y = (-0.27 - i * 0.07) * s;
+    lame.scale.z = 0.82;
+    lame.castShadow = true;
+    torso.add(lame);
+  }
+
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * s * wide, 0.3 * s * wide, 0.085 * s, 18), leatherMat);
+  belt.position.y = -0.245 * s;
+  belt.scale.z = 0.84;
   torso.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.08 * s, 0.028 * s), goldMat);
+  buckle.position.set(0, -0.245 * s, 0.26 * s * wide);
+  torso.add(buckle);
 
   // ---- Head (pivots at the neck) ----
   const head = new THREE.Group();
   head.position.y = 0.57 * s;
   torso.add(head);
 
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.17 * s, 18, 16), skinMat);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.17 * s, 18, 16), style === 'knight' ? darkMat : skinMat);
   headMesh.scale.set(1, 1.08, 1);
   headMesh.castShadow = true;
   head.add(headMesh);
-  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.2 * s, 0.1 * s, 0.14 * s), skinMat);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.2 * s, 0.1 * s, 0.14 * s), style === 'knight' ? darkMat : skinMat);
   jaw.position.set(0, -0.1 * s, 0.02 * s);
   head.add(jaw);
+  // Mail aventail hanging from the helm around the neck.
+  const aventail = new THREE.Mesh(new THREE.CylinderGeometry(0.19 * s, 0.235 * s, 0.17 * s, 18, 1, true), mailMat);
+  aventail.position.y = -0.12 * s;
+  aventail.castShadow = true;
+  head.add(aventail);
 
   // ---- Helmets / hoods and cloth details per boss ----
   if (style === 'knight') {
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.22 * s, 18, 14, 0, Math.PI * 2, 0, Math.PI / 1.7), armorMat);
-    helmet.position.y = 0.04 * s; helmet.castShadow = true; head.add(helmet);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24 * s, 0.055 * s, 0.05 * s), darkMat);
-    visor.position.set(0, 0, 0.16 * s); head.add(visor);
-    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.045 * s, 0.14 * s, 0.045 * s), armorMat);
-    nose.position.set(0, -0.02 * s, 0.18 * s); head.add(nose);
-    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.055 * s, 0.2 * s, 0.16 * s), trimMat);
-    plume.position.set(0, 0.21 * s, -0.02 * s); head.add(plume);
+    // Bascinet: pointed skull, brow reinforce, pierced visor and a cloth crest.
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.205 * s, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.66), steelMat);
+    skull.position.y = 0.045 * s;
+    skull.scale.set(1, 1.1, 1.02);
+    skull.castShadow = true;
+    head.add(skull);
+    const crownPoint = new THREE.Mesh(new THREE.ConeGeometry(0.13 * s, 0.16 * s, 16), armorMat);
+    crownPoint.position.y = 0.2 * s;
+    crownPoint.rotation.x = -0.18;
+    head.add(crownPoint);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.31 * s, 0.05 * s, 0.1 * s), armorMat);
+    brow.position.set(0, 0.075 * s, 0.145 * s);
+    brow.rotation.x = 0.15;
+    head.add(brow);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.25 * s, 0.14 * s, 0.07 * s), visorMat);
+    visor.position.set(0, -0.02 * s, 0.155 * s);
+    visor.rotation.x = -0.06;
+    visor.castShadow = true;
+    head.add(visor);
+    const visorRidge = new THREE.Mesh(new THREE.BoxGeometry(0.035 * s, 0.155 * s, 0.02 * s), steelMat);
+    visorRidge.position.set(0, -0.02 * s, 0.195 * s);
+    head.add(visorRidge);
+    const eyeSlit = new THREE.Mesh(new THREE.BoxGeometry(0.205 * s, 0.026 * s, 0.022 * s), new THREE.MeshBasicMaterial({ color: 0x05070a }));
+    eyeSlit.position.set(0, 0.022 * s, 0.196 * s);
+    head.add(eyeSlit);
+    for (const side of [-1, 1]) {
+      const breath = new THREE.Mesh(new THREE.BoxGeometry(0.013 * s, 0.05 * s, 0.02 * s), new THREE.MeshBasicMaterial({ color: 0x05070a }));
+      breath.position.set(side * 0.06 * s, -0.062 * s, 0.192 * s);
+      head.add(breath);
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.055 * s, 0.13 * s, 0.11 * s), armorMat);
+      cheek.position.set(side * 0.19 * s, -0.03 * s, 0.03 * s);
+      cheek.rotation.y = side * 0.28;
+      head.add(cheek);
+    }
+    const crestBase = new THREE.Mesh(new THREE.BoxGeometry(0.05 * s, 0.04 * s, 0.22 * s), goldMat);
+    crestBase.position.set(0, 0.235 * s, -0.01 * s);
+    head.add(crestBase);
+    const plume = new THREE.Mesh(new THREE.BoxGeometry(0.052 * s, 0.13 * s, 0.17 * s), trimMat);
+    plume.position.set(0, 0.32 * s, -0.02 * s);
+    head.add(plume);
 
     const tabard = new THREE.Mesh(new THREE.BoxGeometry(0.24 * s, 0.5 * s, 0.03 * s), trimMat);
-    tabard.position.set(0, -0.45 * s, 0.16 * s); torso.add(tabard);
-    const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.05 * s, 14), goldMat);
-    emblem.position.set(0, -0.34 * s, 0.18 * s); torso.add(emblem);
+    tabard.position.set(0, -0.45 * s, 0.17 * s); torso.add(tabard);
+    const tabardBack = new THREE.Mesh(new THREE.BoxGeometry(0.25 * s, 0.46 * s, 0.03 * s), trimMat);
+    tabardBack.position.set(0, -0.43 * s, -0.16 * s); torso.add(tabardBack);
+    const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.05 * s, 16), goldMat);
+    emblem.position.set(0, -0.34 * s, 0.19 * s); torso.add(emblem);
   } else if (style === 'juggernaut') {
     const helm = new THREE.Mesh(new THREE.BoxGeometry(0.32 * s, 0.3 * s, 0.3 * s), armorMat);
     helm.position.y = 0.05 * s; helm.castShadow = true; head.add(helm);
@@ -2702,20 +3433,26 @@ function buildEnemyCharacter(cfg) {
   // ---- Shoulders / arms / legs (pivot groups for animation) ----
   const shoulderR = style === 'juggernaut' ? 0.19 : (style === 'breaker' ? 0.16 : (style === 'duelist' ? 0.1 : (style === 'assassin' ? 0.09 : 0.13)));
   for (const side of [-1, 1]) {
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(shoulderR * s, 14, 12), armorMat);
-    pad.scale.set(1, 0.8, 1);
-    pad.position.set(side * 0.42 * s * wide, 0.3 * s, 0);
-    pad.castShadow = true;
-    torso.add(pad);
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.2 * s, 0.045 * s, 0.22 * s), trimMat);
-    plate.position.set(side * 0.45 * s * wide, 0.35 * s, 0.02 * s);
-    torso.add(plate);
-    const lowerPlate = new THREE.Mesh(new THREE.BoxGeometry(0.17 * s, 0.05 * s, 0.2 * s), armorMat);
-    lowerPlate.position.set(side * 0.46 * s * wide, 0.22 * s, 0.01 * s);
-    lowerPlate.castShadow = true;
-    torso.add(lowerPlate);
+    const padGroup = new THREE.Group();
+    padGroup.position.set(side * 0.42 * s * wide, 0.3 * s, 0);
+    for (let i = 0; i < 2; i++) {
+      const lame = new THREE.Mesh(
+        new THREE.SphereGeometry((shoulderR - i * 0.012) * s, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        i === 0 ? armorMat : steelMat
+      );
+      lame.scale.set(1.14, 0.7, 1.12);
+      lame.position.set(side * i * 0.03 * s, -i * 0.05 * s, 0);
+      lame.rotation.z = side * -0.16;
+      lame.castShadow = true;
+      padGroup.add(lame);
+    }
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(0.13 * s, 0.028 * s, 0.17 * s), trimMat);
+    crest.position.set(side * 0.035 * s, 0.048 * s, 0.015 * s);
+    crest.rotation.z = side * -0.16;
+    padGroup.add(crest);
+    torso.add(padGroup);
     const strap = new THREE.Mesh(new THREE.BoxGeometry(0.055 * s, 0.3 * s, 0.03 * s), leatherMat);
-    strap.position.set(side * 0.16 * s * wide, 0.12 * s, 0.14 * s);
+    strap.position.set(side * 0.16 * s * wide, 0.12 * s, 0.155 * s);
     strap.rotation.z = side * 0.12;
     torso.add(strap);
   }
@@ -2727,29 +3464,48 @@ function buildEnemyCharacter(cfg) {
   }
 
   const buildArm = (parent, side) => {
-    const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.082 * s, 12, 10), darkMat);
-    deltoid.castShadow = true; parent.add(deltoid);
-    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * s, 0.058 * s, 0.22 * s, 12), darkMat);
-    upper.position.y = -0.13 * s; upper.castShadow = true; parent.add(upper);
-    const rerebrace = new THREE.Mesh(new THREE.BoxGeometry(0.085 * s, 0.13 * s, 0.1 * s), armorMat);
-    rerebrace.position.set(side * 0.035 * s, -0.12 * s, 0.01 * s);
+    const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.088 * s, 14, 12), armorMat);
+    deltoid.scale.set(1, 0.9, 1.1);
+    deltoid.castShadow = true;
+    parent.add(deltoid);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.072 * s, 0.056 * s, 0.24 * s, 14), mailMat);
+    upper.position.y = -0.135 * s;
+    upper.castShadow = true;
+    parent.add(upper);
+    const rerebrace = new THREE.Mesh(new THREE.CylinderGeometry(0.078 * s, 0.07 * s, 0.115 * s, 14), armorMat);
+    rerebrace.position.set(side * 0.012 * s, -0.1 * s, 0.008 * s);
+    rerebrace.castShadow = true;
     parent.add(rerebrace);
-    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.062 * s, 12, 10), steelMat);
-    elbow.position.y = -0.26 * s; parent.add(elbow);
-    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.062 * s, 0.045 * s, 0.2 * s, 12), leatherMat);
-    forearm.position.y = -0.37 * s; forearm.castShadow = true; parent.add(forearm);
-    const vambrace = new THREE.Mesh(new THREE.BoxGeometry(0.075 * s, 0.13 * s, 0.085 * s), armorMat);
-    vambrace.position.set(side * 0.03 * s, -0.36 * s, 0.01 * s);
-    parent.add(vambrace);
-    const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.045 * s, 10, 8), leatherMat);
-    wrist.position.y = -0.48 * s; parent.add(wrist);
-    const fist = new THREE.Mesh(new THREE.BoxGeometry(0.09 * s, 0.1 * s, 0.09 * s), darkMat);
-    fist.position.y = -0.55 * s; fist.castShadow = true; parent.add(fist);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.065 * s, 14, 12), steelMat);
+    elbow.position.y = -0.265 * s;
+    elbow.castShadow = true;
+    parent.add(elbow);
+    const couter = new THREE.Mesh(new THREE.ConeGeometry(0.062 * s, 0.05 * s, 10), steelMat);
+    couter.rotation.x = Math.PI / 2;
+    couter.position.set(0, -0.265 * s, -0.055 * s);
+    parent.add(couter);
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.058 * s, 0.043 * s, 0.21 * s, 14), armorMat);
+    forearm.position.y = -0.385 * s;
+    forearm.castShadow = true;
+    parent.add(forearm);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062 * s, 0.05 * s, 0.06 * s, 14), steelMat);
+    cuff.position.y = -0.475 * s;
+    parent.add(cuff);
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.082 * s, 0.1 * s, 0.088 * s), darkMat);
+    hand.position.y = -0.545 * s;
+    hand.castShadow = true;
+    parent.add(hand);
+    const knuckles = new THREE.Mesh(new THREE.BoxGeometry(0.088 * s, 0.032 * s, 0.092 * s), steelMat);
+    knuckles.position.set(0, -0.508 * s, 0.012 * s);
+    parent.add(knuckles);
     for (let i = 0; i < 4; i++) {
-      const finger = new THREE.Mesh(new THREE.BoxGeometry(0.016 * s, 0.045 * s, 0.05 * s), darkMat);
-      finger.position.set((-0.03 + i * 0.02) * s, -0.6 * s, 0.03 * s);
+      const finger = new THREE.Mesh(new THREE.BoxGeometry(0.016 * s, 0.052 * s, 0.022 * s), darkMat);
+      finger.position.set((-0.03 + i * 0.02) * s, -0.605 * s, 0.022 * s);
       parent.add(finger);
     }
+    const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.022 * s, 0.05 * s, 0.022 * s), darkMat);
+    thumb.position.set(-side * 0.045 * s, -0.565 * s, 0.03 * s);
+    parent.add(thumb);
   };
 
   const armL = new THREE.Group();
@@ -2766,26 +3522,45 @@ function buildEnemyCharacter(cfg) {
   buildArm(armR, 1);
 
   const buildLeg = (parent) => {
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.082 * s, 0.28 * s, 12), darkMat);
-    thigh.position.y = -0.16 * s; thigh.castShadow = true; parent.add(thigh);
-    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.08 * s, 12, 10), steelMat);
-    knee.position.y = -0.31 * s; parent.add(knee);
-    const kneecap = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.1 * s, 0.05 * s), armorMat);
-    kneecap.position.set(0, -0.31 * s, 0.075 * s);
-    parent.add(kneecap);
-    const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.085 * s, 0.055 * s, 0.3 * s, 12), leatherMat);
-    calf.position.y = -0.49 * s; calf.castShadow = true; parent.add(calf);
-    const greave = new THREE.Mesh(new THREE.BoxGeometry(0.085 * s, 0.18 * s, 0.05 * s), armorMat);
-    greave.position.set(0, -0.47 * s, 0.07 * s);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.113 * s, 0.092 * s, 0.26 * s, 14), mailMat);
+    thigh.position.y = -0.15 * s;
+    thigh.castShadow = true;
+    parent.add(thigh);
+    const cuisse = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * s, 0.099 * s, 0.19 * s, 14, 1, false, 0, Math.PI * 1.15), armorMat);
+    cuisse.position.set(0, -0.135 * s, 0.02 * s);
+    cuisse.rotation.y = Math.PI;
+    cuisse.castShadow = true;
+    parent.add(cuisse);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.082 * s, 14, 12), steelMat);
+    knee.position.y = -0.31 * s;
+    knee.castShadow = true;
+    parent.add(knee);
+    const poleyn = new THREE.Mesh(new THREE.ConeGeometry(0.076 * s, 0.05 * s, 10), steelMat);
+    poleyn.rotation.x = Math.PI / 2;
+    poleyn.position.set(0, -0.31 * s, 0.062 * s);
+    parent.add(poleyn);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.088 * s, 0.064 * s, 0.28 * s, 14), armorMat);
+    shin.position.y = -0.48 * s;
+    shin.castShadow = true;
+    parent.add(shin);
+    const greave = new THREE.Mesh(new THREE.BoxGeometry(0.072 * s, 0.2 * s, 0.042 * s), steelMat);
+    greave.position.set(0, -0.47 * s, 0.058 * s);
     parent.add(greave);
-    const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.05 * s, 10, 8), leatherMat);
-    ankle.position.y = -0.67 * s; parent.add(ankle);
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.15 * s, 0.12 * s, 0.26 * s), armorMat);
-    boot.position.set(0, -0.8 * s, 0.04 * s); boot.castShadow = true; parent.add(boot);
-    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.08 * s, 0.08 * s), darkMat);
-    heel.position.set(0, -0.82 * s, -0.08 * s); parent.add(heel);
-    const toe = new THREE.Mesh(new THREE.BoxGeometry(0.13 * s, 0.07 * s, 0.09 * s), steelMat);
-    toe.position.set(0, -0.81 * s, 0.16 * s); parent.add(toe);
+    const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.055 * s, 0.05 * s, 0.06 * s, 12), mailMat);
+    ankle.position.y = -0.655 * s;
+    parent.add(ankle);
+    const sabaton = new THREE.Mesh(new THREE.BoxGeometry(0.145 * s, 0.105 * s, 0.27 * s), armorMat);
+    sabaton.position.set(0, -0.795 * s, 0.045 * s);
+    sabaton.castShadow = true;
+    parent.add(sabaton);
+    for (let i = 0; i < 3; i++) {
+      const toeLame = new THREE.Mesh(new THREE.BoxGeometry((0.132 - i * 0.02) * s, 0.036 * s, 0.052 * s), steelMat);
+      toeLame.position.set(0, (-0.842 + i * 0.005) * s, (0.125 + i * 0.045) * s);
+      parent.add(toeLame);
+    }
+    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.1 * s, 0.07 * s, 0.08 * s), steelMat);
+    heel.position.set(0, -0.825 * s, -0.095 * s);
+    parent.add(heel);
   };
 
   const legL = new THREE.Group();
@@ -3297,6 +4072,8 @@ let deathRespawnPending = false;
 const PLAYER_DEATH_DURATION = 2.2;
 let playerStamina = 100;
 let playerMaxStamina = 100;
+playerStatsReady = true;
+applyCharacter(true);
 let playerSwing = { t: 0, active: false, cooldown: 0, didHit: false };
 let playerGuard = false;
 let dodgeCooldown = 0;
@@ -3493,8 +4270,8 @@ function gameOverText() {
   if (!enemy.alive) {
     if (bossIndex >= bosses.length - 1) {
       return bonusUsed
-        ? `All ${bosses.length} bosses defeated! ${HERO_NAME} is champion of Vaelen. Press R to play again.`
-        : `All ${bosses.length} bosses defeated! ${HERO_NAME} is champion of Vaelen. Press B for a bonus round, or R to play again.`;
+        ? `All ${bosses.length} bosses defeated! ${heroName} is champion of Vaelen. Press R to play again.`
+        : `All ${bosses.length} bosses defeated! ${heroName} is champion of Vaelen. Press B for a bonus round, or R to play again.`;
     }
     const nextText = bossIndex < bosses.length - 1 ? 'N for the next boss' : 'N for a new run';
     if (!bonusUsed) return `${enemy.name} defeated! Press B for the bonus vault, ${nextText}, or R to replay.`;
@@ -3788,10 +4565,10 @@ function updatePlayerSword(dt) {
   sway.x = THREE.MathUtils.lerp(sway.x, 0, 1 - Math.exp(-8 * dt));
   sway.y = THREE.MathUtils.lerp(sway.y, 0, 1 - Math.exp(-8 * dt));
   const regen = playerGuard ? 10 : (playerSwing.active ? 2 : 14); // shield helps you hold guard a bit better
-  playerStamina = Math.min(playerMaxStamina, playerStamina + regen * eventFx.stamina * dt);
+  playerStamina = Math.min(playerMaxStamina, playerStamina + regen * eventFx.stamina * characterStaminaRegenMult() * dt);
 
-  const basePos = scratchV1.set(0.28, -0.28, -0.45);
-  const baseRot = scratchE1.set(-0.2, -0.2, 0.1);
+  const basePos = scratchV1.set(0.4, -0.35, -0.64);
+  const baseRot = scratchE1.set(-0.2, -0.3, 0.1);
   const shieldBasePos = scratchV2.set(-0.42, -0.38, -0.68);
   const shieldBaseRot = scratchE2.set(0.1, 0.5, 0.1);
   // Idle breathing keeps the weapon alive instead of frozen in place.
@@ -3799,8 +4576,8 @@ function updatePlayerSword(dt) {
   basePos.y += breath;
   baseRot.x += breath * 0.9;
   if (playerGuard) {
-    basePos.set(0.08, -0.24, -0.52);
-    baseRot.set(-0.08, 0.12, -0.55);
+    basePos.set(0.14, -0.32, -0.68);
+    baseRot.set(-0.08, 0.06, -0.55);
     shieldBasePos.set(-0.34, -0.34, -0.64);
     shieldBaseRot.set(0.05, 1.15, 0.0);
   }
@@ -4202,8 +4979,10 @@ function tryHits() {
       spawnSparks(cp, 0xcfd8e6, 8, 2.4);
       shake = Math.min(0.2, shake + 0.03);
     } else {
-      const dmg = (18 + Math.random() * 10 + swordBonus + equippedSword().damage + (playerLevel - 1)) * eventFx.playerDamage;
+      const dmg = (18 + Math.random() * 10 + swordBonus + equippedSword().damage + (playerLevel - 1)) * eventFx.playerDamage * characterDamageMult();
       enemy.hp = Math.max(0, enemy.hp - dmg);
+      const steal = characterLifesteal();
+      if (steal > 0) playerHp = Math.min(playerMaxHp, playerHp + steal);
       enemy.stagger = 0.45;
       enemy.flinch = 1;
       enemy.flinchSide = (Math.random() - 0.5) * 0.5;
@@ -4243,13 +5022,13 @@ function tryHits() {
 function resolveEnemyHit(cfg, toEnemy, forward) {
   let guarding = playerGuard && forward.dot(toEnemy) > 0.5;
   if (guarding && cfg.stamina) {
-    playerStamina = Math.max(0, playerStamina - cfg.stamina);
+    playerStamina = Math.max(0, playerStamina - Math.round(cfg.stamina * characterGuardCostMult()));
     if (playerStamina <= 0) {
       guarding = false;
       setMessage('Guard broken by the shield bash!', 0.8);
     }
   } else if (guarding) {
-    playerStamina = Math.max(0, playerStamina - 10);
+    playerStamina = Math.max(0, playerStamina - Math.round(10 * characterGuardCostMult()));
   }
 
   if (guarding) {
@@ -4345,11 +5124,12 @@ function updatePlayerMovement(dt) {
   playerBody.velocity.z += (targetVz - playerBody.velocity.z) * Math.min(1, accel * dt);
 
   dodgeCooldown -= dt;
-  if (keys.space && dodgeCooldown <= 0 && playerStamina >= 15) {
+  const dodgeCost = Math.max(8, Math.round(15 * characterDodgeCostMult()));
+  if (keys.space && dodgeCooldown <= 0 && playerStamina >= dodgeCost) {
     scratchV4.set(-forward.x * 65, 0, -forward.z * 65);
     playerBody.applyImpulse(scratchImpulse.set(scratchV4.x, 0, scratchV4.z), playerBody.position);
-    dodgeCooldown = 1.0;
-    playerStamina = Math.max(0, playerStamina - 15);
+    dodgeCooldown = Math.max(0.6, dodgeCost / 15);
+    playerStamina = Math.max(0, playerStamina - dodgeCost);
     spawnDust(scratchV4.set(playerBody.position.x, 0.05, playerBody.position.z), 7, 1.15);
   }
 
@@ -4520,20 +5300,20 @@ function updateHUD() {
   const hearts = '♥'.repeat(playerLives) + '♡'.repeat(Math.max(0, playerMaxLives - playerLives));
   if (trainingMode) {
     statusEl.innerHTML =
-      `${HERO_NAME} Lv.${playerLevel}: <b>${playerHp.toFixed(0)}</b>/${playerMaxHp} &nbsp; Stamina: <b>${stam.toFixed(0)}</b>/${playerMaxStamina} &nbsp; Sword: <b>+${swordBonus}</b> &nbsp; Gold: <b>${gold}</b><br>` +
+      `${heroName} Lv.${playerLevel}: <b>${playerHp.toFixed(0)}</b>/${playerMaxHp} &nbsp; Stamina: <b>${stam.toFixed(0)}</b>/${playerMaxStamina} &nbsp; Sword: <b>+${swordBonus}</b> &nbsp; Gold: <b>${gold}</b><br>` +
       `TRAINING GROUNDS — Strikes: <b>${trainingHits}</b> — Sword: <b>+${swordBonus}</b> damage${lockOn ? ' · locked on (F)' : ''}<br>` +
       `<span class="muted">Every 4 dummy hits sharpens your sword (+2 damage, max +${MAX_SWORD_BONUS}). Press <b>T</b>/<b>Esc</b> to exit, <b>R</b> to reset targets.</span>`;
     return;
   }
   if (bonusActive) {
     statusEl.innerHTML =
-      `${HERO_NAME} Lv.${playerLevel}: <b>${playerHp.toFixed(0)}</b>/${playerMaxHp} &nbsp; Lives: <b>${hearts}</b> &nbsp; Stamina: <b>${stam.toFixed(0)}</b>/${playerMaxStamina} &nbsp; Gold: <b>${gold}</b><br>` +
+      `${heroName} Lv.${playerLevel}: <b>${playerHp.toFixed(0)}</b>/${playerMaxHp} &nbsp; Lives: <b>${hearts}</b> &nbsp; Stamina: <b>${stam.toFixed(0)}</b>/${playerMaxStamina} &nbsp; Gold: <b>${gold}</b><br>` +
       `BONUS VAULT — Orbs: <b>${bonusCollected}/${bonusTotal}</b> — Time: <b>${Math.max(0, bonusTime).toFixed(1)}s</b><br>` +
       `<span class="muted">Slash the golden orbs! Collect all ${bonusTotal} for +1 life. N is locked until the round ends.</span>`;
     return;
   }
   statusEl.innerHTML =
-    `${HERO_NAME} Lv.${playerLevel} <span class="muted">(XP ${playerXp}/${xpToNext(playerLevel)})</span>: <b>${playerHp.toFixed(0)}</b>/${playerMaxHp} &nbsp; Lives: <b>${hearts}</b> &nbsp; Stamina: <b>${stam.toFixed(0)}</b>/${playerMaxStamina} &nbsp; Sword: <b>+${swordBonus}</b> &nbsp; Armour: <b>${Math.round(armourDefence() * 100)}%</b> &nbsp; Gold: <b>${gold}</b><br>` +
+    `${heroName} Lv.${playerLevel} <span class="muted">(XP ${playerXp}/${xpToNext(playerLevel)})</span>: <b>${playerHp.toFixed(0)}</b>/${playerMaxHp} &nbsp; Lives: <b>${hearts}</b> &nbsp; Stamina: <b>${stam.toFixed(0)}</b>/${playerMaxStamina} &nbsp; Sword: <b>+${swordBonus}</b> &nbsp; Armour: <b>${Math.round(armourDefence() * 100)}%</b> &nbsp; Gold: <b>${gold}</b><br>` +
     `Boss ${bossIndex + 1}/${bosses.length} - ${enemy.finalBoss ? '<b>FINAL BOSS</b> · ' : (enemy.miniboss ? '<b>MINIBOSS</b> · ' : '')}${enemy.name} Lv.${enemy.level}: <b>${enemy.alive ? enemy.hp.toFixed(0) : 0}</b>/${enemy.maxHp} <span class="muted">· ${bosses[bossIndex].mapName || 'Arena'}</span><br>` +
     `<span class="muted">${over ? (playerHp <= 0 ? 'Press <b>R</b> to start over' : (bossIndex < bosses.length - 1 ? 'Press <b>N</b> for next boss, <b>R</b> to replay' : 'Press <b>R</b> to play again')) : (playerGuard ? 'Guarding (reduced stamina regen)' : 'Ready')}${!over && invulnTimer > 0 ? ' · recovering (brief invulnerability)' : ''}${!over && playerSwing.cooldown > 0 ? ' · recovering' : ''}${!over && enemy.guard && enemy.alive ? ' · enemy guarding' : ''}${!over && stam < 20 ? ' · exhausted' : ''}${!over && lockOn && enemy.alive ? ' · locked on (F)' : ''}${!over ? (controls.isLocked ? ' · mouse-locked' : (fallbackLook ? ' · free-look' : '')) : ''}</span>`;
 }
@@ -4779,6 +5559,18 @@ window.__game = {
   view: () => ({ thirdPerson, avatarVisible: playerAvatar.visible, cam: camera.position.toArray(), yaw, pitch, swordVisible: playerSword.visible }),
   setView: (t) => { setView(!!t); return thirdPerson; },
   shop: () => ({ gold, owned: [...ownedSwords], equipped: equippedSwordId, ownedArmour: [...ownedArmour], equippedArmour: equippedArmourId, tab: shopTab, open: shopOpen }),
+  character: () => ({
+    id: characterId, name: selectedCharacter().name, loaded: characterLoaded,
+    maxHp: playerMaxHp, maxStamina: playerMaxStamina,
+    damage: characterDamageMult(), speed: characterSpeedMult(), defence: characterDefenceBonus(),
+    lifesteal: characterLifesteal(), open: !!charOverlay && charOverlay.style.display === 'flex'
+  }),
+  characters: () => CHARACTERS.map((c) => c.id),
+  selectCharacter: (id) => {
+    selectCharacter(id);
+    return { id: characterId, name: selectedCharacter().name, maxHp: playerMaxHp, damage: characterDamageMult(), speed: characterSpeedMult(), defence: characterDefenceBonus() };
+  },
+  openCharacters: () => { openCharacterSelect(false, 'menu'); return true; },
   event: () => activeEvent ? {
     id: activeEvent.id, name: activeEvent.name,
     goldMult: eventFx.goldMult, xpMult: eventFx.xpMult,
@@ -5785,6 +6577,7 @@ if (qs.has('testrealism')) {
   controls.getObject().rotation.set(0, 0, 0, 'YXZ');
   controls.getObject().position.set(0, 1.7, 5);
   beginFallback('Realism test');
+  if (qs.has('third')) setView(true);
   spawnDust(new THREE.Vector3(0, 0.05, 4.5), 10, 1.2);
   spawnSparks(new THREE.Vector3(0, 1.2, -0.5), 0xffcc66, 10, 2.5);
   updateBlobShadows();
@@ -5812,6 +6605,31 @@ if (qs.has('testarmour')) {
   gold = 5000;
   buyArmour('guardian');
   setMessage(`ARMOUR TEST: ${equippedArmour().name} · maxHP ${playerMaxHp} · def ${Math.round(armourDefence() * 100)}% · gold ${gold}`, 8);
+}
+
+// Debug: verify champion select renders cards and swaps stats.
+if (qs.has('testcharacter')) {
+  openCharacterSelect(false, 'menu');
+  const cards = charList ? charList.querySelectorAll('.charCard').length : 0;
+  const samples = {};
+  for (const c of CHARACTERS) {
+    selectCharacter(c.id);
+    samples[c.id] = [playerMaxHp, playerMaxStamina, characterDamageMult(), characterSpeedMult(), characterDefenceBonus()];
+  }
+  selectCharacter('bryn');
+  const bryn = samples.bryn;
+  selectCharacter('sable');
+  const sable = samples.sable;
+  selectCharacter('kaelen');
+  const base = samples.kaelen;
+  const differs = bryn[0] !== base[0] && sable[1] !== base[1] && sable[3] !== base[3] && bryn[4] !== base[4];
+  const active = charList ? charList.querySelectorAll('.charCard.active').length : 0;
+  const panelEl = document.getElementById('charPanel');
+  const panelW = panelEl ? Math.round(panelEl.getBoundingClientRect().width) : 0;
+  const cardEl = charList ? charList.querySelector('.charCard') : null;
+  const cardW = cardEl ? Math.round(cardEl.getBoundingClientRect().width) : 0;
+  document.body.dataset.characterTest = `cards=${cards} active=${active} champs=${Object.keys(samples).length} hp=${base[0]}/${bryn[0]} stam=${base[1]}/${sable[1]} dmg=${base[2]}/${samples.orin[2]} speed=${base[3]}/${sable[3]} def=${base[4]}/${bryn[4]} differs=${differs} open=${charOverlay ? charOverlay.style.display === 'flex' : false} win=${window.innerWidth} panel=${panelW} card=${cardW} doc=${document.documentElement.scrollWidth}`;
+  setMessage(`CHARACTER TEST ${document.body.dataset.characterTest}`, 20);
 }
 
 // Debug: jump straight into the bonus vault.
